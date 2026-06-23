@@ -20,7 +20,7 @@ canvas {
   background: radial-gradient(circle, #02040f, #000);
   border: 2px solid cyan;
   box-shadow: 0 0 30px cyan;
-  touch-action: none;
+  touch-action: none; /* 🔥 clave para móvil */
 }
 
 #hud {
@@ -61,12 +61,11 @@ button {
   border-radius: 10px;
 }
 
-/* BOTÓN DISPARO */
+/* 🔫 BOTÓN DISPARO A LA IZQUIERDA */
 #shootBtn {
   position: fixed;
   bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 20px;
   width: 85px;
   height: 85px;
   border-radius: 50%;
@@ -74,7 +73,6 @@ button {
   border: 2px solid cyan;
   color: white;
   font-size: 18px;
-  display: block;
   user-select: none;
 }
 </style>
@@ -94,6 +92,7 @@ Vidas: <span id="vidas">3</span>
 <button onclick="location.reload()">Reiniciar</button>
 </div>
 
+<!-- 🔫 botón izquierda -->
 <button id="shootBtn">🔫</button>
 
 <canvas id="game" width="420" height="650"></canvas>
@@ -148,21 +147,18 @@ function sonido(freq){
   osc.stop(audioCtx.currentTime + 0.15);
 }
 
-// 🎮 teclado
+// 🎮 teclado + ESPACIO
 document.addEventListener("keydown", e => {
-
   keys[e.key] = true;
 
-  // 💻 DISPARO CON ESPACIO
   if(e.key === " "){
     shoot();
   }
-
 });
 
 document.addEventListener("keyup", e => keys[e.key] = false);
 
-// 🔫 disparo
+// 🔫 DISPARO
 function shoot(){
   if(!game) return;
 
@@ -176,19 +172,17 @@ function shoot(){
   sonido(600);
 }
 
-// 📱 botón móvil
-document.getElementById("shootBtn").onclick = shoot;
-
-// 📱 control táctil
-let touch = false;
+// 📱 CONTROL TÁCTIL (SEPARADO DE DISPARO)
+// 👉 mover nave
+let touchMove = false;
 
 canvas.addEventListener("touchstart", e=>{
-  touch = true;
+  touchMove = true;
   initAudio();
 });
 
 canvas.addEventListener("touchmove", e=>{
-  if(!touch) return;
+  if(!touchMove) return;
 
   let rect = canvas.getBoundingClientRect();
   let t = e.touches[0];
@@ -196,7 +190,20 @@ canvas.addEventListener("touchmove", e=>{
   nave.x = (t.clientX - rect.left) - 20;
 });
 
-canvas.addEventListener("touchend", ()=> touch = false);
+// 👉 dejar de mover
+canvas.addEventListener("touchend", ()=>{
+  touchMove = false;
+});
+
+// 🔫 BOTÓN DISPARO (NO INTERFIERE CON MOVIMIENTO)
+const shootBtn = document.getElementById("shootBtn");
+
+shootBtn.addEventListener("touchstart", (e)=>{
+  e.preventDefault();   // 🔥 clave para permitir multitouch
+  shoot();
+}, {passive:false});
+
+shootBtn.addEventListener("click", shoot);
 
 // 🌌 estrellas
 let stars = Array.from({length:80},()=>({
@@ -298,7 +305,7 @@ if(nave.x < 0) nave.x = 0;
 if(nave.x > 380) nave.x = 380;
 }
 
-// 🎮 draw
+// 🎮 render
 function drawShip(){
 ctx.fillStyle="#00ffff";
 ctx.beginPath();
