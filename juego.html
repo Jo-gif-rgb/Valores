@@ -14,15 +14,23 @@ body {
   color: white;
 }
 
+/* 🎮 CANVAS RESPONSIVE */
 canvas {
   display: block;
   margin: auto;
   background: radial-gradient(circle, #02040f, #000);
   border: 2px solid cyan;
   box-shadow: 0 0 30px cyan;
-  touch-action: none; /* 🔥 clave para móvil */
+  touch-action: none;
+
+  /* 🔥 clave responsive */
+  width: 100vw;
+  height: 100vh;
+  max-width: 420px;
+  max-height: 650px;
 }
 
+/* 📊 HUD */
 #hud {
   position: fixed;
   top: 10px;
@@ -30,18 +38,21 @@ canvas {
   background: rgba(0,0,0,0.5);
   padding: 10px;
   border-radius: 10px;
+  font-size: 14px;
 }
 
+/* 🚀 TITULO */
 #title {
   position: fixed;
   top: 10px;
   width: 100%;
   text-align: center;
-  font-size: 24px;
+  font-size: 20px;
   color: cyan;
   text-shadow: 0 0 10px cyan;
 }
 
+/* 💀 GAME OVER */
 #gameOver {
   position: fixed;
   width: 100%;
@@ -51,29 +62,82 @@ canvas {
   align-items: center;
   flex-direction: column;
   background: rgba(0,0,0,0.85);
-  font-size: 32px;
+  font-size: 28px;
 }
 
+/* 🔘 BOTONES */
 button {
   margin-top: 20px;
   padding: 14px 30px;
-  font-size: 20px;
+  font-size: 18px;
   border-radius: 10px;
 }
 
-/* 🔫 BOTÓN DISPARO A LA IZQUIERDA */
+/* 🔫 BOTÓN DISPARO */
 #shootBtn {
   position: fixed;
   bottom: 20px;
   left: 20px;
-  width: 85px;
-  height: 85px;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
   background: rgba(0,255,255,0.25);
   border: 2px solid cyan;
   color: white;
-  font-size: 18px;
+  font-size: 16px;
   user-select: none;
+}
+
+/* 📱 TABLETS */
+@media (max-width: 768px) {
+  #title {
+    font-size: 18px;
+  }
+
+  #hud {
+    font-size: 12px;
+    padding: 8px;
+  }
+
+  #shootBtn {
+    width: 75px;
+    height: 75px;
+  }
+}
+
+/* 📱 CELULARES PEQUEÑOS */
+@media (max-width: 480px) {
+  #title {
+    font-size: 16px;
+  }
+
+  #hud {
+    font-size: 11px;
+  }
+
+  #shootBtn {
+    width: 70px;
+    height: 70px;
+    bottom: 15px;
+    left: 15px;
+  }
+}
+
+/* 🖥️ PANTALLAS GRANDES */
+@media (min-width: 1200px) {
+  canvas {
+    max-width: 500px;
+    max-height: 750px;
+  }
+
+  #title {
+    font-size: 26px;
+  }
+
+  #shootBtn {
+    width: 90px;
+    height: 90px;
+  }
 }
 </style>
 </head>
