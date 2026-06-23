@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nave de Valores - PS LEVEL</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: black;
+  font-family: Arial;
+  color: white;
+}
+
+canvas {
+  display: block;
+  margin: auto;
+  background: radial-gradient(circle, #02040f, #000);
+  border: 2px solid cyan;
+  box-shadow: 0 0 30px cyan;
+  touch-action: none;
+}
+
+#hud {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  background: rgba(0,0,0,0.5);
+  padding: 10px;
+  border-radius: 10px;
+}
+
+#title {
+  position: fixed;
+  top: 10px;
+  width: 100%;
+  text-align: center;
+  font-size: 24px;
+  color: cyan;
+  text-shadow: 0 0 10px cyan;
+}
+
+#gameOver {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  background: rgba(0,0,0,0.85);
+  font-size: 32px;
+}
+
+button {
+  margin-top: 20px;
+  padding: 14px 30px;
+  font-size: 20px;
+  border-radius: 10px;
+}
+
+/* BOTÓN DISPARO */
+#shootBtn {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  background: rgba(0,255,255,0.25);
+  border: 2px solid cyan;
+  color: white;
+  font-size: 18px;
+  display: block;
+  user-select: none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="title">🚀 NAVE DE VALORES 🚀</div>
+
+<div id="hud">
+Puntos: <span id="puntos">0</span><br>
+Vidas: <span id="vidas">3</span>
+</div>
+
+<div id="gameOver">
+💀 INTÉNTALO DE NUEVO 💀
+<button onclick="location.reload()">Reiniciar</button>
+</div>
+
+<button id="shootBtn">🔫</button>
+
+<canvas id="game" width="420" height="650"></canvas>
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let puntos = 0;
+let vidas = 3;
+let game = true;
+
+const nave = { x: 180, y: 560, speed: 12 };
+
+let balas = [];
+let enemigos = [];
+let particulas = [];
+
+const buenos = ["Respeto", "Amor", "Honestidad"];
+const malos = ["Mentira", "Ego", "Pereza"];
+
+let keys = {};
+
+// 🔊 sonido
+let audioStarted = false;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function initAudio(){
+  if(audioStarted) return;
+  audioCtx.resume();
+  audioStarted = true;
+}
+
+function sonido(freq){
+  if(!audioStarted) initAudio();
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.frequency.value = freq;
+  osc.type = "square";
+
+  osc.start();
+
+  gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.15);
+
+  osc.stop(audioCtx.currentTime + 0.15);
+}
+
+// 🎮 teclado
+document.addEventListener("keydown", e => {
+
+  keys[e.key] = true;
+
+  // 💻 DISPARO CON ESPACIO
+  if(e.key === " "){
+    shoot();
+  }
+
+});
+
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+// 🔫 disparo
+function shoot(){
+  if(!game) return;
+
+  initAudio();
+
+  balas.push({
+    x: nave.x + 18,
+    y: nave.y
+  });
+
+  sonido(600);
+}
+
+// 📱 botón móvil
+document.getElementById("shootBtn").onclick = shoot;
+
+// 📱 control táctil
+let touch = false;
+
+canvas.addEventListener("touchstart", e=>{
+  touch = true;
+  initAudio();
+});
+
+canvas.addEventListener("touchmove", e=>{
+  if(!touch) return;
+
+  let rect = canvas.getBoundingClientRect();
+  let t = e.touches[0];
+
+  nave.x = (t.clientX - rect.left) - 20;
+});
+
+canvas.addEventListener("touchend", ()=> touch = false);
+
+// 🌌 estrellas
+let stars = Array.from({length:80},()=>({
+x:Math.random()*420,
+y:Math.random()*650,
+s:Math.random()*2
+}));
+
+// 👾 enemigos
+function spawn(){
+if(!game) return;
+
+const isGood = Math.random() > 0.5;
+
+enemigos.push({
+x:Math.random()*380,
+y:-20,
+t: isGood ? buenos[Math.floor(Math.random()*buenos.length)]
+          : malos[Math.floor(Math.random()*malos.length)],
+good: isGood,
+s: 2+Math.random()*2
+});
+}
+setInterval(spawn,900);
+
+// 💥 explosión
+function explosion(x,y,color){
+for(let i=0;i<10;i++){
+particulas.push({
+x,y,
+vx:(Math.random()-0.5)*4,
+vy:(Math.random()-0.5)*4,
+life:30,
+color
+});
+}
+sonido(200);
+}
+
+// 🔫 balas
+function updateBullets(){
+for(let i=balas.length-1;i>=0;i--){
+balas[i].y -= 8;
+if(balas[i].y < 0) balas.splice(i,1);
+}
+}
+
+// 👾 enemigos
+function updateEnemies(){
+for(let i=enemigos.length-1;i>=0;i--){
+let e = enemigos[i];
+e.y += e.s;
+
+if(e.y > 650){
+if(e.good) perderVida();
+enemigos.splice(i,1);
+}
+
+for(let j=balas.length-1;j>=0;j--){
+let b = balas[j];
+
+if(b.x < e.x+50 && b.x > e.x && b.y < e.y+20 && b.y > e.y){
+
+if(e.good){
+puntos += 10;
+sonido(800);
+}else{
+perderVida();
+}
+
+explosion(e.x,e.y,e.good?"lime":"red");
+enemigos.splice(i,1);
+balas.splice(j,1);
+
+document.getElementById("puntos").innerText = puntos;
+}
+}
+}
+}
+
+// 💀 vidas
+function perderVida(){
+vidas--;
+document.getElementById("vidas").innerText = vidas;
+sonido(150);
+
+if(vidas <= 0){
+game = false;
+document.getElementById("gameOver").style.display = "flex";
+}
+}
+
+// 🚀 nave
+function updateShip(){
+if(keys["ArrowLeft"]) nave.x -= nave.speed;
+if(keys["ArrowRight"]) nave.x += nave.speed;
+
+if(nave.x < 0) nave.x = 0;
+if(nave.x > 380) nave.x = 380;
+}
+
+// 🎮 draw
+function drawShip(){
+ctx.fillStyle="#00ffff";
+ctx.beginPath();
+ctx.moveTo(nave.x+20,nave.y);
+ctx.lineTo(nave.x,nave.y+50);
+ctx.lineTo(nave.x+40,nave.y+50);
+ctx.fill();
+}
+
+function drawBullets(){
+ctx.fillStyle="red";
+balas.forEach(b=>ctx.fillRect(b.x,b.y,4,10));
+}
+
+function drawEnemies(){
+ctx.font="16px Arial";
+enemigos.forEach(e=>{
+ctx.fillStyle=e.good?"lime":"red";
+ctx.fillText(e.t,e.x,e.y);
+});
+}
+
+function drawParticles(){
+particulas.forEach((p,i)=>{
+p.x+=p.vx;
+p.y+=p.vy;
+p.life--;
+ctx.fillStyle=p.color;
+ctx.fillRect(p.x,p.y,3,3);
+if(p.life<=0) particulas.splice(i,1);
+});
+}
+
+function drawStars(){
+ctx.fillStyle="white";
+stars.forEach(s=>{
+ctx.fillRect(s.x,s.y,s.s,s.s);
+s.y+=1;
+if(s.y>650) s.y=0;
+});
+}
+
+// 🔁 LOOP
+function loop(){
+if(!game) return;
+
+ctx.clearRect(0,0,420,650);
+
+drawStars();
+updateShip();
+
+drawShip();
+drawBullets();
+drawEnemies();
+drawParticles();
+
+updateBullets();
+updateEnemies();
+
+requestAnimationFrame(loop);
+}
+loop();
+
+</script>
+
+</body>
+</html>
